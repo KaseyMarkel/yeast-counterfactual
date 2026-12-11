@@ -1,11 +1,11 @@
-"""Build the write-up: the five README figures and the GitHub Pages page.
+"""Build the write-up: the README figures and the GitHub Pages page.
 
     python scripts/04_writeup.py
 
 Reads data/processed/matrix.npz (from `make data`), refits the counterfactual model
 (about 10 seconds), and writes
 
-  figures/fig1_worked_example.png ... figures/fig5_replicates.png
+  figures/fig1_worked_example.png ... figures/fig6_ser3.png
   docs/index.html   README.md as a web page, with the live explorer in place of the
                     clickable preview (between the <!-- explorer:start/end --> markers)
   docs/figures/     copies of the figures the page shows
@@ -36,6 +36,12 @@ FIG = os.path.join(ROOT, "figures")
 WORKED = "YJL189W"                      # rpl39Δ: a ribosomal protein deletion
 PARTNERS = [("RVS161", "RVS167"), ("RVS167", "RVS161"), ("PHB1", "PHB2"), ("PHB2", "PHB1")]
 EXAMPLE_PCTS = (90, 50, 10)
+# Knockouts that the SRG1 papers show derepress SER3 (Snf5 and Snf11 are Snf2's partners
+# in the Swi/Snf complex; the papers tested snf2Δ),
+# the papers' no-effect controls, and the PIB2 locus (YGL024W overlaps PIB2).
+SER3_KNOWN = {"SNF2", "SNF5", "SNF11", "SPT3", "SPT8", "SPT2", "CHA4"}
+SER3_CONTROLS = ("GCN5", "UBP8")
+SER3_NOVEL = {"PIB2", "YGL024W"}
 
 
 def first_named(names, r2, pct):
@@ -164,7 +170,20 @@ def main():
                                ns=dict(zip(cats, ns)), chance=round(chance, 3),
                                r_cf=round(rs["r_cf"], 3), r_naive=round(rs["r_naive"], 3))
 
-    # 6. the web page: README narrative with the live explorer in place of the preview
+    # 6. the biology story: Ser3, its published repressors, and PIB2
+    j3, j33 = int(np.where(pnames == "SER3")[0][0]), int(np.where(pnames == "SER33")[0][0])
+    names = np.array([str(g) for g in ko_gene])
+    F.ser3_story(names, Zc[:, j3], Zc[:, j33], SER3_KNOWN, SER3_CONTROLS, SER3_NOVEL,
+                 os.path.join(FIG, "fig6_ser3.png"))
+    z3 = np.nan_to_num(Zc[:, j3])
+    rank = (-z3).argsort().argsort() + 1
+    facts["ser3"] = {f"{names[i]} {i}": dict(rank=int(rank[i]), z=round(float(z3[i]), 1),
+                                             resid=round(float(X[i, j3] - res.predicted[i, j3]), 2),
+                                             z33=round(float(np.nan_to_num(Zc[i, j33])), 1))
+                     for i in range(len(names))
+                     if names[i] in SER3_KNOWN | SER3_NOVEL | set(SER3_CONTROLS) | {"SPT21"}}
+
+    # 7. the web page: README narrative with the live explorer in place of the preview
     readme = open(os.path.join(ROOT, "README.md")).read()
     # Links to the Pages site become in-page links; links to repo files go to GitHub,
     # because the Pages site serves only docs/.

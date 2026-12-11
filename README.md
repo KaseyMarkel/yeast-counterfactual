@@ -156,6 +156,86 @@ A first pass over the 2,000 largest surprises (details and sources in
    secondary mutations or extra chromosome copies (Messner et al. report 92 aneuploid
    strains), which we have not yet checked against.
 
+## A known regulator, recovered, and a new prediction
+
+Ranking every knockout by how far it pushes one protein above its counterfactual turns
+the map into a list of candidate regulators for that protein. Ser3 is a good test,
+because its regulation is unusual and well worked out.
+
+**What the papers say.** *SER3* encodes one of two 3-phosphoglycerate dehydrogenases,
+the first enzyme of serine synthesis; its paralog is *SER33*. Upstream of *SER3* sits
+*SRG1*, a gene that makes a non-coding RNA. Transcribing *SRG1* runs RNA polymerase
+across the *SER3* promoter and keeps *SER3* off
+([Martens, Laprade and Winston 2004](https://doi.org/10.1038/nature02538)). Serine turns
+*SRG1* on through the activator Cha4, which brings in the SAGA and Swi/Snf chromatin
+complexes; deleting *SNF2* (Swi/Snf) or *SPT3* or *SPT8* (SAGA) strongly derepresses
+*SER3*, while deleting *GCN5* or *UBP8*, two other SAGA genes, does not
+([Martens, Wu and Winston 2005](https://doi.org/10.1101/gad.1367605)). Repression also
+needs Spt2, which helps put nucleosomes back over the *SER3* promoter after polymerase
+passes; deleting *SPT2* raises *SER3* mRNA 30- to 40-fold
+([Thebault et al. 2011](https://doi.org/10.1128/MCB.01083-10); see also
+[Hainer et al. 2011](https://doi.org/10.1101/gad.1975011) for Spt6 and Spt16).
+
+**What the counterfactual finds.** Without being told any of this, it puts that
+machinery at the top. Of 4,699 knockouts, the ones that push Ser3 furthest above its
+counterfactual include
+[snf5Δ](https://kaseymarkel.github.io/yeast-counterfactual/#ko=snf5%CE%94&protein=Ser3) (#3),
+[spt2Δ](https://kaseymarkel.github.io/yeast-counterfactual/#ko=spt2%CE%94&protein=Ser3) (#5),
+[cha4Δ](https://kaseymarkel.github.io/yeast-counterfactual/#ko=cha4%CE%94&protein=Ser3) (#6),
+spt3Δ (#8), snf2Δ (#10), spt8Δ (#13) and snf11Δ (#14). Snf5 and Snf11 are Snf2's
+partners in Swi/Snf; the papers tested *snf2Δ*. The two knockouts the 2005 paper found
+had no effect land in the middle of the pack: gcn5Δ at #849 and ubp8Δ at #1,917. The
+effect is also largely specific to the gene that has *SRG1* upstream of it: most of the
+same knockouts move Ser33 little or not at all (right panel). In cha4Δ, Ser3 is the single largest surprise among all
+1,821 proteins.
+
+![Ser3 in every knockout: the SRG1 machinery near the top, and the PIB2 locus above it](figures/fig6_ser3.png)
+
+**What the papers don't explain.** Above all of them sit three strains that disrupt one
+gene, *PIB2*:
+[pib2Δ](https://kaseymarkel.github.io/yeast-counterfactual/#ko=pib2%CE%94&protein=Ser3)
+twice (#1 and #4, measured on two different plates) and YGL024WΔ (#2), a dubious open
+reading frame that overlaps *PIB2*. In each of the three, Ser3 is the largest surprise
+in the whole proteome, about 3.2- to 4-fold (1.7 to 2.0 log2) above its counterfactual,
+and none of the three strains is otherwise unusual (6 or 7 proteins past |z| > 6, against
+a median of 4). Deleting the neighbouring gene *PGD1* does nothing to Ser3 (z 1.8).
+
+Pib2 is a vacuolar membrane protein that switches on TORC1, the cell's main growth
+signal, in response to amino acids; Zeng, Araki and Noda report that it senses cysteine
+([2024](https://doi.org/10.1016/j.celrep.2023.113599)). Two recent
+papers tie it to Ser3, but only to its phosphorylation: in *pib2Δ* cells, TORC1 no longer
+phosphorylates the N-termini of Ser3 and Ser33
+([Zeng et al. 2024](https://doi.org/10.1016/j.celrep.2023.113599);
+[Cecil et al. 2025](https://doi.org/10.7554/eLife.94628)), and Cecil et al. find that
+this phosphorylation helps drive serine and glycine synthesis as cells resume rapid growth. Neither reports how much
+Ser3 the cell makes. Separately, a screen of amino acid levels across the deletion
+collection found that *pib2Δ* gives the same profile as blocking TORC1 with rapamycin,
+which includes less serine and glycine
+([Mülleder et al. 2016](https://doi.org/10.1016/j.cell.2016.09.007)).
+
+**Our prediction, dated December 11, 2026.** Pib2 keeps *SER3* off, and it does so
+through serine and *SRG1*. Without Pib2, Ser3 and Ser33 are not phosphorylated, serine
+synthesis slows, serine falls, Cha4 stops switching on *SRG1*, and *SER3* comes on to
+make up the shortfall. If right, it is a feedback loop that runs through a textbook
+example of transcriptional interference. The full pre-registration, with what would
+confirm or refute it and how confident we are, is in
+[PREREGISTRATION.md](PREREGISTRATION.md). In short:
+
+- **Pib2 represses Ser3** (the core claim, about 80% confident): an independent
+  measurement of *pib2Δ* shows Ser3 protein or *SER3* mRNA at least 1.5-fold above wild
+  type.
+- **Through serine and SRG1** (the mechanism, about 40% confident): *pib2Δ* has less
+  *SRG1* RNA, adding serine to the medium removes most of the Ser3 increase, and *pib2Δ
+  cha4Δ* has no more Ser3 than *cha4Δ* alone.
+
+We looked for prior reports of Pib2 changing *SER3* expression in web searches (Google),
+the papers above, and the *Saccharomyces* Genome Database (SGD) page for *PIB2*, which
+lists no transcriptional targets. PubMed and Europe PMC searches could not be run from
+our environment, so a report we missed is possible.
+
+Spt21, a regulator of histone genes, is the other strong Ser3 hit (#7) with no
+explanation we could find; we leave it as a lead.
+
 ## Limits
 
 **Most single-sample surprises do not replicate.** 146 deletions were measured more than
@@ -204,16 +284,16 @@ make results     # fit; tables in results/messner2023/, hero figure, then the wr
 
 `make results` runs [`scripts/03_run.py`](scripts/03_run.py) (tables, hero figure and a
 standalone explorer in `results/messner2023/`) and then
-[`scripts/04_writeup.py`](scripts/04_writeup.py), which makes the five figures above and
+[`scripts/04_writeup.py`](scripts/04_writeup.py), which makes the six figures above and
 turns this README into the [interactive web version](https://kaseymarkel.github.io/yeast-counterfactual/),
 with the live explorer in place of the clickable figure. This README is the only copy of
-the text: edit it and rerun `make results`. The 25 figure ideas these five were picked
+the text: edit it and rerun `make results`. The 25 figure ideas the first five were picked
 from are in [docs/figure-ideas.md](docs/figure-ideas.md).
 
 | Path | What it is |
 |---|---|
 | [`src/yeastcf/model.py`](src/yeastcf/model.py) | counterfactual model (closed-form cross-fitted ridge) |
-| [`src/yeastcf/figures.py`](src/yeastcf/figures.py) | the five write-up figures |
+| [`src/yeastcf/figures.py`](src/yeastcf/figures.py) | the six write-up figures |
 | [`src/yeastcf/explorer.py`](src/yeastcf/explorer.py) | interactive explorer (one HTML file, Plotly) |
 | [`src/yeastcf/simulate.py`](src/yeastcf/simulate.py) | simulated knockout proteomes with a known answer |
 | [`results/messner2023/`](results/messner2023/) | top surprises, per-strain summary, per-protein R², run statistics |
@@ -230,6 +310,26 @@ from are in [docs/figure-ideas.md](docs/figure-ideas.md).
   [doi:10.1128/MCB.18.7.4043](https://doi.org/10.1128/MCB.18.7.4043)
 - Ben-Shitrit et al. (2012). *Nat Methods* 9(4):373–378.
   [PMID 22306811](https://pubmed.ncbi.nlm.nih.gov/22306811/)
+- Martens, Laprade and Winston (2004). Intergenic transcription is required to repress
+  the *Saccharomyces cerevisiae* SER3 gene. *Nature* 429:571–574.
+  [doi:10.1038/nature02538](https://doi.org/10.1038/nature02538)
+- Martens, Wu and Winston (2005). Regulation of an intergenic transcript controls
+  adjacent gene transcription in *Saccharomyces cerevisiae*. *Genes Dev* 19(22):2695–2704.
+  [doi:10.1101/gad.1367605](https://doi.org/10.1101/gad.1367605)
+- Thebault et al. (2011). Transcription regulation by the noncoding RNA SRG1 requires
+  Spt2-dependent chromatin deposition in the wake of RNA polymerase II. *Mol Cell Biol*
+  31(6):1288–1300. [doi:10.1128/MCB.01083-10](https://doi.org/10.1128/MCB.01083-10)
+- Hainer et al. (2011). Intergenic transcription causes repression by directing
+  nucleosome assembly. *Genes Dev* 25(1):29–40.
+  [doi:10.1101/gad.1975011](https://doi.org/10.1101/gad.1975011)
+- Zeng, Araki and Noda (2024). Pib2 is a cysteine sensor involved in TORC1 activation in
+  *Saccharomyces cerevisiae*. *Cell Rep* 43:113599.
+  [doi:10.1016/j.celrep.2023.113599](https://doi.org/10.1016/j.celrep.2023.113599)
+- Cecil et al. (2025). The molecular logic of Gtr1/2- and Pib2-dependent TORC1
+  regulation in budding yeast. *eLife*.
+  [doi:10.7554/eLife.94628](https://doi.org/10.7554/eLife.94628)
+- Mülleder et al. (2016). Functional metabolomics describes the yeast biosynthetic
+  regulome. *Cell*. [doi:10.1016/j.cell.2016.09.007](https://doi.org/10.1016/j.cell.2016.09.007)
 
 Figures and code by Kasey Markel and Claude Opus 5.5. Data from Messner et al.
 (2023); all credit for the measurements is theirs. Code under the MIT licence.
