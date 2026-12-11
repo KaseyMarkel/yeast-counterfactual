@@ -53,6 +53,17 @@ deletion. We have not checked these against the aneuploid strains yet.
 | Lombardi & Riezman 2001, J Biol Chem 276(8):6016–6022, doi:10.1074/jbc.M008735200 | pass | pass | pass | Metadata from Scilit and SGD (PMID 11096097); abstract: "the level of Rvs161p is strongly reduced in an rvs167Delta strain" |
 | Berger & Yaffe 1998, Mol Cell Biol 18(7):4043–4052, doi:10.1128/MCB.18.7.4043 | pass | pass | pass | PMC108989: "In phb1-null cells, Phb2p was no longer detectable by Western analysis"; reciprocal result for Phb1p in phb2-null cells |
 | Ben-Shitrit et al. 2012, Nat Methods 9(4):373–378, PMID 22306811 | partial | pass | pass | Title, authors, venue from CRIS (Tel Aviv/IUCC) and SGD; "a similar magnitude of NGE in each (7-15%)". DOI not yet confirmed, so it is cited by PMID only |
+| Martens, Laprade & Winston 2004, Nature 429:571–574, doi:10.1038/nature02538 | pass | pass | pass | doi.org redirects to nature.com/articles/nature02538; RePEc record gives title, authors, volume, pages; abstract: "Expression of the SRG1 RNA is required for repression of SER3" |
+| Martens, Wu & Winston 2005, Genes Dev 19(22):2695–2704, doi:10.1101/gad.1367605 | pass | pass | pass | PMC1283962: "SRG1, represses the transcription of the adjacent gene, SER3"; "This regulation requires Cha4, a serine-dependent activator that binds to the SRG1 promoter"; spt3Δ and spt8Δ "both had dramatically increased levels of SER3 mRNA"; gcn5Δ and ubp8Δ no effect |
+| Thebault et al. 2011, Mol Cell Biol 31(6):1288–1300, doi:10.1128/MCB.01083-10 | pass | pass | pass | PMC3067896 (PMID 21220514): "We find that Spt2 and Spt6 are required for the repression of SER3 by SRG1 transcription"; spt2Δ raises SER3 mRNA 30- to 40-fold |
+| Hainer et al. 2011, Genes Dev 25(1):29–40, doi:10.1101/gad.1975011 | pass | pass | pass | PMC3012934 (PMID 21156811): "Repression by SRG1 transcription is dependent on the Spt6 and Spt16 transcription elongation factors" |
+| Zeng, Araki & Noda 2024, Cell Rep 43:113599, doi:10.1016/j.celrep.2023.113599 | pass | pass | pass | doi.org redirects to Elsevier pii S221112472301611X; Osaka University repository copy: "Ser3 phosphorylation was totally suppressed during growth conditions in pib2D cells"; no serine measurements and no Ser3 abundance reported |
+| Cecil et al. 2025, eLife, doi:10.7554/eLife.94628 | pass | pass | pass | PMC12234008: Ser3/Ser33 N-terminal phosphorylation is "completely dependent on Pib2, but [is] not altered in the gtr1Δgtr2Δ strain"; phosphorylation "helps drive serine and glycine synthesis"; phosphoproteomics only, no Ser3 abundance |
+| Mülleder et al. 2016, Cell, doi:10.1016/j.cell.2016.09.007 | pass | pass | pass | doi.org redirects to Elsevier pii S0092867416312375; PMC5055083: deleting "the activator PIB2 ... resulted in a matching signature" to rapamycin, whose profile includes "reduction in glycine, serine, and lysine". Per-strain PIB2 values not read |
 
 Crossref was not reachable from the analysis machine, so P1 used publisher-indexed
 pages (PubMed Central, SGD, Scilit) rather than Crossref.
+
+The SRG1 and Pib2 rows (Dec 11, 2026) were checked against PubMed Central pages, a
+university repository copy and doi.org redirects. doi.org was rate limited for the three
+Genes Dev and MCB entries, so their DOIs come from their PubMed Central pages.

@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
+from .labels import strain_label  # noqa: E402
 from .plots import DOWN, GREYS, INK, INK2, SIGNATURE, UP  # noqa: E402,F401
 
 GROUP = "#f47230"   # a highlighted group of proteins (orange: not a direction)
@@ -233,5 +234,63 @@ def replicates(cats, rates, ns, chance, za, zb, r_cf, r_naive, n_del, out_png):
            f"{n_del} deletions were measured more than once. Surprises that only the counterfactual flags replicate "
            "about a quarter of the time: far above chance,\nbut below the naive score's hits. Treat a single-sample "
            "surprise as a lead, not a finding.")
+    fig.savefig(out_png, dpi=160)
+    plt.close(fig)
+
+
+def ser3_story(names, z3, z33, known, controls, novel, out_png, top=16):
+    """Ser3 in every knockout. Left: the knockouts that raise Ser3 most, coloured by
+    what the literature says about them. Right: Ser3 against its paralog Ser33, which
+    has no SRG1 upstream of it, so the SRG1 machinery should move Ser3 alone."""
+    z3 = np.nan_to_num(z3)
+    z33 = np.nan_to_num(z33)
+    def colour(n):
+        return GROUP if n in known else INK if n in novel else MID
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.8), gridspec_kw=dict(width_ratios=[1, 1.15]))
+    plt.subplots_adjust(left=0.10, right=0.98, bottom=0.11, wspace=0.28)
+    ax = axes[0]
+    o = np.argsort(-z3)[:top]
+    y = np.arange(len(o))[::-1]
+    for yy, i in zip(y, o):
+        ax.plot([0, z3[i]], [yy, yy], color=colour(names[i]), lw=2, solid_capstyle="round", zorder=2)
+        ax.scatter([z3[i]], [yy], s=46, color=colour(names[i]), edgecolor="white", lw=0.8, zorder=3)
+    ax.set_yticks(y)
+    ax.set_yticklabels([strain_label(names[i]) for i in o])
+    for lab, i in zip(ax.get_yticklabels(), o):
+        lab.set_color(INK if names[i] in known or names[i] in novel else INK2)
+    rank = (-z3).argsort().argsort() + 1
+    ctl = ", ".join(f"{strain_label(c)} is #{int(rank[np.where(names == c)[0][0]]):,}" for c in controls
+                    if (names == c).any())
+    ax.set_xlabel("Ser3 surprise z (higher than its counterfactual)")
+    ax.set_title(f"Top {top} of {len(z3):,} knockouts for Ser3", pad=8)
+    ax.text(0.98, 0.04, f"Paper's no-effect controls:\n{ctl}", transform=ax.transAxes, ha="right",
+            va="bottom", fontsize=9, color=INK2, linespacing=1.4)
+    ax.set_xlim(0, None)
+    _style(ax)
+    ax = axes[1]
+    other = np.array([n not in known and n not in novel for n in names])
+    ax.scatter(z33[other], z3[other], s=7, color=MID, lw=0, zorder=2)
+    for group, c in ((known, GROUP), (novel, INK)):
+        g = np.array([n in group for n in names])
+        ax.scatter(z33[g], z3[g], s=40, color=c, edgecolor="white", lw=0.8, zorder=3)
+        for i in np.where(g)[0]:
+            left = names[i] in ("CHA4", "SPT2")
+            ax.annotate(strain_label(names[i]), (z33[i], z3[i]), xytext=(-6 if left else 5, -3 if left else 2),
+                        textcoords="offset points", ha="right" if left else "left",
+                        fontsize=8.5, color=INK, zorder=4)
+    ax.axhline(0, color=INK2, lw=0.8, zorder=1)
+    ax.axvline(0, color=INK2, lw=0.8, zorder=1)
+    ax.set_xlabel("Ser33 surprise z (paralog, no SRG1 upstream)")
+    ax.set_ylabel("Ser3 surprise z")
+    ax.set_title("Ser3 against its paralog Ser33, every knockout", pad=8)
+    _style(ax)
+    h = [plt.Line2D([], [], marker="o", ls="", color=GROUP, label="SRG1 machinery: Swi/Snf, SAGA, Spt2, Cha4"),
+         plt.Line2D([], [], marker="o", ls="", color=INK, label="PIB2 locus (our prediction)"),
+         plt.Line2D([], [], marker="o", ls="", color=MID, label="other knockouts")]
+    ax.legend(handles=h, loc="lower right", frameon=False, fontsize=9)
+    _frame(fig, "A known regulator, recovered, and a new candidate",
+           "SER3 is switched off by transcription of the RNA SRG1 across its promoter. Knock out the machinery "
+           "SRG1 needs\nand Ser3 rises above its counterfactual. pib2Δ tops the list; Pib2 is known to control Ser3's "
+           "phosphorylation, not its amount.")
     fig.savefig(out_png, dpi=160)
     plt.close(fig)
