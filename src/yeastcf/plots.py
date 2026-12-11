@@ -68,8 +68,8 @@ def hero(res, top, selfm, out_png, title, subtitle, banner=None, n_labels=10):
     ax.set_title("Every protein in every knockout", loc="left", fontsize=12, color=INK)
     cb = fig.colorbar(hb, ax=ax, fraction=0.035, pad=0.01)
     cb.set_label("protein × knockout pairs", color=INK2)
-    ax.text(0.98, 0.5, "red: higher than expected\nblue: lower than expected",
-            transform=ax.transAxes, va="center", ha="right", fontsize=9, color=INK2)
+    ax.text(0.02, 0.98, "red: higher than expected\nblue: lower than expected",
+            transform=ax.transAxes, va="top", ha="left", fontsize=9, color=INK2)
 
     # B: naive vs counterfactual surprise
     ax = axes[1]

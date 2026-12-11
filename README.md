@@ -11,10 +11,26 @@ ones are the changes the rest of the proteome does not predict.
 
 ![Hero figure](figures/hero.png)
 
-> **Status (Dec 11, 2026):** method, tests, figures and explorer are built and
-> validated on simulated data. The figure above and `results/simulated/` come from
-> that simulation and carry a SIMULATED banner. Real results replace them once
-> `make data` has run against the Messner et al. (2023) files.
+> **Status (Dec 11, 2026): first run on the real data.** The figure, explorer and
+> tables in `results/messner2023/` now come from the Messner et al. (2023) proteomes:
+> 4,699 knockout samples (4,549 distinct deletions) × 1,821 proteins. Proteins are
+> still labelled by UniProt accession; gene names, and the matching of each knockout
+> to its own protein by name, come next. Until then the deleted protein is masked by
+> inference in the 123 strains where the authors report it is still detected
+> (`inferred_self.csv`).
+>
+> **First numbers.** The ridge penalty chosen by cross-validation is λ = 2 (standardized
+> scale); the median protein's out-of-fold R² is 0.49 (10th to 90th percentile:
+> 0.11 to 0.83). At |z| > 5, 23,769 protein × knockout pairs are surprising only
+> against the counterfactual, 47,114 only against the protein's usual level, and
+> 40,918 against both.
+>
+> **Caveat from replicates.** 146 deletions were measured twice. A |z| > 5 hit counts
+> as replicated when the other sample shows the same sign at |z| > 2.5 (chance: about
+> 2.5%). Counterfactual-only hits replicate about 27% of the time; hits that only the
+> naive score flags replicate about 46%. The model removes reproducible strain-wide
+> shifts, so what is left is more specific but noisier. Treat single-sample surprises
+> as leads, not findings.
 
 **Interactive explorer:** `docs/index.html` (served by GitHub Pages). Click any
 knockout to see every protein plotted as measured against counterfactual, search a

@@ -106,7 +106,7 @@ def per_protein_r2(X: np.ndarray, P: np.ndarray) -> np.ndarray:
 
 def fit_counterfactual(
     X: np.ndarray,
-    lams=(0.01, 0.03, 0.1, 0.3, 1.0, 3.0),
+    lams=(0.3, 1.0, 2.0, 4.0, 8.0, 16.0),
     n_folds: int = 5,
     seed: int = 0,
 ) -> CounterfactualResult:

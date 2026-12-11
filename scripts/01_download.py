@@ -25,9 +25,18 @@ RAW = os.path.join(ROOT, "data", "raw")
 KEEP = (".csv", ".tsv", ".txt", ".xlsx", ".gz", ".zip", ".parquet", ".rds", ".tab")
 
 
+UA = {"User-Agent": "Mozilla/5.0 (yeast-counterfactual data download)"}  # Mendeley refuses Python's default
+
+
 def get_json(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         return json.load(r)
+
+
+def fetch(url, dest):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600) as r, open(dest, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
 
 
 def sha256(path):
@@ -42,6 +51,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--max-mb", type=float, default=2000)
+    ap.add_argument("--only", nargs="*", default=[
+        "yeast5k_noimpute_wide.csv", "yeast5k_metadata.csv", "yeast5k_growthrates_byORF.csv",
+        "Detection_of_KO_proteins.csv", "summary_fileupload.pdf"],
+        help="file names to fetch (default: the tables this analysis uses)")
     args = ap.parse_args()
     os.makedirs(RAW, exist_ok=True)
     try:
@@ -59,14 +72,25 @@ def main():
         size = (f.get("size") or f.get("content_details", {}).get("size") or 0) / 1e6
         url = (f.get("content_details", {}) or {}).get("download_url") or f.get("download_url")
         print(f"  {size:9.1f} MB  {name}")
-        if args.list or not url or not name.lower().endswith(KEEP) or size > args.max_mb:
+        if args.list or not url or size > args.max_mb or (args.only and os.path.basename(name) not in args.only):
             continue
         dest = os.path.join(RAW, os.path.basename(name))
         if not os.path.exists(dest):
-            urllib.request.urlretrieve(url, dest)
+            fetch(url, dest)
         rows.append((os.path.basename(name), f"{size:.1f}", sha256(dest)))
     if rows:
-        with open(os.path.join(RAW, "MANIFEST.tsv"), "w") as fh:
+        # Keep entries from earlier runs so the manifest lists every file on disk.
+        man = os.path.join(RAW, "MANIFEST.tsv")
+        if os.path.exists(man):
+            have = {r[0] for r in rows}
+            with open(man) as fh:
+                for line in fh:
+                    parts = line.rstrip("\n").split("\t")
+                    if (len(parts) == 3 and not line.startswith(("#", "file\t"))
+                            and parts[0] not in have and os.path.exists(os.path.join(RAW, parts[0]))):
+                        rows.append(tuple(parts))
+        rows.sort()
+        with open(man, "w") as fh:
             fh.write(f"# Mendeley dataset {DATASET} version {version}\nfile\tsize_mb\tsha256\n")
             for r in rows:
                 fh.write("\t".join(r) + "\n")

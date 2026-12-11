@@ -15,7 +15,16 @@ from .tables import self_check, self_mask, strain_summary, top_surprises
 
 def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle,
         banner=None, html_name="index.html", png_name="hero.png", max_detail=500,
-        lams=(0.01, 0.03, 0.1, 0.3, 1.0, 3.0), n_folds=5, seed=0):
+        lams=(0.3, 1.0, 2.0, 4.0, 8.0, 16.0), n_folds=5, seed=0,
+        ko_orf=None, self_measured_orfs=None, self_z_cut=-6.0):
+    """Run everything.
+
+    When protein names are not available, the deleted gene's own protein can't be
+    matched by name. ``self_measured_orfs`` (ORFs whose protein the authors say is
+    still detected in its own knockout) then lets us mask it by inference: in those
+    strains, the single most depleted protein is taken to be the deleted one if its
+    surprise is below ``self_z_cut``. Inferred pairs are written to inferred_self.csv.
+    """
     os.makedirs(outdir, exist_ok=True)
     strains = np.asarray(strains)
     ko_gene = np.asarray(ko_gene)
@@ -24,6 +33,17 @@ def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle
 
     res = fit_counterfactual(X, lams=lams, n_folds=n_folds, seed=seed)
     selfm = self_mask(ko_gene, protein_ids, protein_names)
+    inferred = []
+    if self_measured_orfs is not None and ko_orf is not None:
+        wanted = {str(o).upper() for o in self_measured_orfs}
+        for i, o in enumerate(np.asarray(ko_orf)):
+            if str(o).upper() in wanted and not selfm[i].any():
+                z = res.surprise_z[i]
+                if np.isfinite(z).any():
+                    j = int(np.nanargmin(z))
+                    if z[j] < self_z_cut:
+                        selfm[i, j] = True
+                        inferred.append((strains[i], str(o), ko_gene[i], protein_ids[j], float(z[j])))
     ko_label = np.array([strain_label(g) for g in ko_gene])
     prot_label = np.array([protein_label(g) for g in protein_names])
 
@@ -32,6 +52,9 @@ def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle
     top.drop(columns=["row_i", "col_j"]).to_csv(os.path.join(outdir, "top_surprises.csv"), index=False)
     summ.to_csv(os.path.join(outdir, "strain_summary.csv"), index=False)
     import pandas as pd
+    if inferred:
+        pd.DataFrame(inferred, columns=["strain", "ko_orf", "ko_gene", "protein_id", "surprise_z"]).to_csv(
+            os.path.join(outdir, "inferred_self.csv"), index=False)
     pd.DataFrame({"protein_id": protein_ids, "protein": prot_label, "oof_r2": res.r2}).to_csv(
         os.path.join(outdir, "protein_r2.csv"), index=False)
 
@@ -44,7 +67,7 @@ def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle
                  frac_missing=float(np.mean(~np.isfinite(res.measured))),
                  lam=res.lam, cv_table=res.cv_table,
                  median_oof_r2=float(np.nanmedian(res.r2)),
-                 self_measured=n_self, self_frac_z_below_minus3=frac_low, self_median_z=med_self,
+                 n_inferred_self=len(inferred), self_measured=n_self, self_frac_z_below_minus3=frac_low, self_median_z=med_self,
                  **counts)
     with open(os.path.join(outdir, "run_stats.json"), "w") as f:
         json.dump(stats, f, indent=2)
