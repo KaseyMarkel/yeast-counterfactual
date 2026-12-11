@@ -10,3 +10,4 @@ data:
 	$(PY) -I scripts/02_prepare_messner.py
 results:
 	$(PY) -I scripts/03_run.py
+	$(PY) -I scripts/04_writeup.py

@@ -2,8 +2,9 @@
 
     python scripts/03_run.py
 
-Reads data/processed/matrix.npz, writes results/messner2023/ and docs/index.html
-(the GitHub Pages explorer) and figures/hero.png.
+Reads data/processed/matrix.npz, writes results/messner2023/ (tables and a standalone
+explorer) and figures/hero.png. The GitHub Pages write-up (docs/index.html) is built by
+scripts/04_writeup.py.
 """
 import os
 import shutil
@@ -33,9 +34,7 @@ def main():
                   "Each protein is predicted from the rest of its strain's proteome; the surprises stand out."),
         html_name="index.html", png_name="hero.png",
         ko_orf=d["ko_orf"], self_measured_orfs=None if have_names else still_seen)
-    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "figures"), exist_ok=True)
-    shutil.copy(os.path.join(out, "index.html"), os.path.join(ROOT, "docs", "index.html"))
     shutil.copy(os.path.join(out, "hero.png"), os.path.join(ROOT, "figures", "hero.png"))
     print({k: v for k, v in stats.items() if k != "cv_table"})
     print(top.drop(columns=["row_i", "col_j"]).head(25).to_string(index=False))

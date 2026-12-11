@@ -25,7 +25,14 @@ def _rnd(a):
 
 def build_explorer(res, strains, ko_label, prot_label, selfm, top, summary, out_html,
                    title, subtitle, banner=None, max_detail=500, extra_detail=(),
-                   z_thresh=5.0, n_top=300, n_prot_top=15, method_note=""):
+                   z_thresh=5.0, n_top=300, n_prot_top=15, method_note="", narrative=None, page_title=None):
+    """Write the explorer as one HTML file.
+
+    ``narrative`` is an optional (before_html, after_html) pair: the page then reads as
+    a write-up, with the live explorer in the middle of the story. Either way the page
+    honours links of the form ``#ko=<knockout label>`` and ``#protein=<protein name>``,
+    which open that knockout or protein and scroll to the explorer.
+    """
     n, p = res.measured.shape
     order = np.argsort(-(summary["n_specific_surprises"].to_numpy() * 1000
                          + summary["n_naive_outliers"].to_numpy()))
@@ -72,7 +79,11 @@ def build_explorer(res, strains, ko_label, prot_label, selfm, top, summary, out_
         "protTop": prot_top,
     }
     html = TEMPLATE.replace("/*__DATA__*/", "const DATA = " + json.dumps(data, separators=(",", ":")) + ";")
-    html = html.replace("__TITLE__", title)
+    html = html.replace("__TITLE__", page_title or title)
+    before, after = narrative if narrative else ("", "")
+    html = html.replace("<!--__BEFORE__-->", before).replace("<!--__AFTER__-->", after)
+    if narrative:  # the write-up carries its own title; the explorer gets a section heading
+        html = html.replace('<h1 id="title"></h1>', '<h2 class="xh" id="title"></h2>')
     with open(out_html, "w") as f:
         f.write(html)
     return out_html
@@ -109,9 +120,21 @@ tr.row:hover{background:var(--surface-1);cursor:pointer}
 .up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
 .scroll{max-height:420px;overflow:auto}
 .tag{font-size:11px;color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:4px}
+.prose{max-width:820px;margin:0 auto;font-size:16px;line-height:1.6}
+.prose h1{font-size:30px;line-height:1.2;margin:8px 0 6px}.prose h2{font-size:21px;margin:32px 0 8px}.prose h3{font-size:17px;margin:24px 0 6px}
+.prose img{max-width:100%;height:auto;border-radius:6px;background:#fff}
+.prose a,.viz-root a{color:var(--accent)}
+.prose blockquote{margin:16px 0;padding:4px 16px;border-left:3px solid var(--border);color:var(--text-secondary)}
+.prose code{background:var(--surface-2);padding:1px 4px;border-radius:4px;font-size:90%}
+.prose pre{background:var(--surface-2);padding:12px;border-radius:8px;overflow:auto}.prose pre code{background:none;padding:0}
+.prose table{margin:12px 0}
+.xh{font-size:21px;margin:8px 0 4px}
+#explorer{scroll-margin-top:12px;margin:28px 0 8px;padding-top:8px;border-top:1px solid var(--border)}
 footer{margin-top:18px;color:var(--text-secondary);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style></head>
 <body><div class="viz-root">
+<div class="prose"><!--__BEFORE__--></div>
+<section id="explorer">
 <div id="banner"></div>
 <h1 id="title"></h1>
 <p class="sub" id="subtitle"></p>
@@ -136,6 +159,8 @@ footer{margin-top:18px;color:var(--text-secondary);font-size:12px;display:flex;j
     <div id="prot" class="plot" style="height:420px"></div></div>
 </div>
 <footer><span id="method"></span><span id="sig"></span></footer>
+</section>
+<div class="prose"><!--__AFTER__--></div>
 </div>
 <script>
 /*__DATA__*/
@@ -218,6 +243,17 @@ tt.addEventListener('click',e=>{const tr=e.target.closest('tr.row'); if(!tr)retu
 
 document.getElementById('koSearch').addEventListener('change',e=>{const i=S.label.indexOf(e.target.value); if(i<0){const k=S.id.indexOf(e.target.value); if(k>=0)showStrain(k);} else showStrain(i);});
 document.getElementById('protSearch').addEventListener('change',e=>{const j=P.indexOf(e.target.value); if(j>=0)showProtein(j);});
+function fromHash(scroll){
+  const h=new URLSearchParams(decodeURIComponent(location.hash.slice(1)).replace(/^#/,''));
+  let hit=false;
+  if(h.has('ko')){const i=S.label.indexOf(h.get('ko')); if(i>=0){showStrain(i); hit=true;}}
+  if(h.has('strain')){const i=S.id.indexOf(h.get('strain')); if(i>=0){showStrain(i); hit=true;}}
+  if(h.has('protein')){const j=P.indexOf(h.get('protein')); if(j>=0){showProtein(j); hit=true;}}
+  if((hit||location.hash==='#explorer')&&scroll) document.getElementById('explorer').scrollIntoView();
+  return hit;
+}
 if(DATA.top.length){showStrain(DATA.top[0][0]); showProtein(DATA.top[0][1]);}
+fromHash(true);
+window.addEventListener('hashchange',()=>fromHash(true));
 </script></body></html>
 """
