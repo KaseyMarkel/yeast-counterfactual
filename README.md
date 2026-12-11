@@ -231,4 +231,13 @@ from are in [docs/figure-ideas.md](docs/figure-ideas.md).
 - Ben-Shitrit et al. (2012). *Nat Methods* 9(4):373–378.
   [PMID 22306811](https://pubmed.ncbi.nlm.nih.gov/22306811/)
 
-Figures and code by Kasey Markel and Claude Opus 5.5, under the MIT licence.
+Figures and code by Kasey Markel and Claude Opus 5.5. Data from Messner et al.
+(2023); all credit for the measurements is theirs. Code under the MIT licence.
+
+The tables, figures and explorer in `results/`, `figures/` and `docs/` are adapted
+from the [Messner et al. dataset](https://data.mendeley.com/datasets/w8jtmnszd9)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): log2-transformed,
+filtered to proteins quantified in at least 80% of knockout samples, and turned into
+counterfactual predictions and surprise scores. Protein names come from
+[UniProt](https://www.uniprot.org/) (release 2026_04, CC BY 4.0). Neither source
+endorses this work.
