@@ -67,7 +67,8 @@ def build_explorer(res, strains, ko_label, prot_label, selfm, top, summary, out_
                        xsd=_rnd(res.protein_sd)),
         "top": [[int(r.row_i), int(r.col_j), round(float(r.measured_log2), 2),
                  round(float(r.counterfactual_log2), 2), round(float(r.surprise_z), 1),
-                 round(float(r.naive_z), 1)] for r in t.itertuples()],
+                 round(float(r.naive_z), 1), int(bool(getattr(r, "neighbouring_gene", False)))]
+                for r in t.itertuples()],
         "protTop": prot_top,
     }
     html = TEMPLATE.replace("/*__DATA__*/", "const DATA = " + json.dumps(data, separators=(",", ":")) + ";")
@@ -107,6 +108,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.row:hover{background:var(--surface-1);cursor:pointer}
 .up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
 .scroll{max-height:420px;overflow:auto}
+.tag{font-size:11px;color:var(--text-secondary);border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:4px}
 footer{margin-top:18px;color:var(--text-secondary);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style></head>
 <body><div class="viz-root">
@@ -210,7 +212,7 @@ function showProtein(j){
 
 // ---- table
 const tb=['<tr><th>Protein</th><th>Knockout</th><th class="num">z</th><th class="num">naive z</th></tr>'];
-DATA.top.slice(0,150).forEach(r=>{tb.push('<tr class="row" data-i="'+r[0]+'" data-j="'+r[1]+'"><td>'+P[r[1]]+'</td><td>'+S.label[r[0]]+'</td><td class="num '+(r[4]>0?'up':'down')+'">'+sgn(r[4])+'</td><td class="num">'+sgn(r[5])+'</td></tr>');});
+DATA.top.slice(0,150).forEach(r=>{tb.push('<tr class="row" data-i="'+r[0]+'" data-j="'+r[1]+'"><td>'+P[r[1]]+'</td><td>'+S.label[r[0]]+(r[6]?' <span class="tag" title="the deleted gene sits next to this protein\'s gene">neighbour</span>':'')+'</td><td class="num '+(r[4]>0?'up':'down')+'">'+sgn(r[4])+'</td><td class="num">'+sgn(r[5])+'</td></tr>');});
 const tt=document.getElementById('topTable'); tt.innerHTML=tb.join('');
 tt.addEventListener('click',e=>{const tr=e.target.closest('tr.row'); if(!tr)return; showStrain(+tr.dataset.i); showProtein(+tr.dataset.j);});
 

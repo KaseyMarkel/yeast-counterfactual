@@ -11,26 +11,20 @@ ones are the changes the rest of the proteome does not predict.
 
 ![Hero figure](figures/hero.png)
 
-> **Status (Dec 11, 2026): first run on the real data.** The figure, explorer and
-> tables in `results/messner2023/` now come from the Messner et al. (2023) proteomes:
-> 4,699 knockout samples (4,549 distinct deletions) × 1,821 proteins. Proteins are
-> still labelled by UniProt accession; gene names, and the matching of each knockout
-> to its own protein by name, come next. Until then the deleted protein is masked by
-> inference in the 123 strains where the authors report it is still detected
-> (`inferred_self.csv`).
+> **Status (Dec 11, 2026): first full run on the real data.** 4,699 knockout samples
+> (4,549 distinct deletions) × 1,821 proteins from Messner et al. (2023), named with
+> UniProt (release 2026_04). The ridge penalty chosen by cross-validation is λ = 2 on
+> the standardized scale; the median protein's out-of-fold R² is 0.49 (10th to 90th
+> percentile: 0.11 to 0.83). At |z| > 5, 23,770 protein × knockout pairs are surprising
+> only against the counterfactual, 47,112 only against the protein's usual level, and
+> 40,979 against both. What the top surprises are: [notes/outliers.md](notes/outliers.md).
 >
-> **First numbers.** The ridge penalty chosen by cross-validation is λ = 2 (standardized
-> scale); the median protein's out-of-fold R² is 0.49 (10th to 90th percentile:
-> 0.11 to 0.83). At |z| > 5, 23,769 protein × knockout pairs are surprising only
-> against the counterfactual, 47,114 only against the protein's usual level, and
-> 40,918 against both.
->
-> **Caveat from replicates.** 146 deletions were measured twice. A |z| > 5 hit counts
-> as replicated when the other sample shows the same sign at |z| > 2.5 (chance: about
-> 2.5%). Counterfactual-only hits replicate about 27% of the time; hits that only the
-> naive score flags replicate about 46%. The model removes reproducible strain-wide
-> shifts, so what is left is more specific but noisier. Treat single-sample surprises
-> as leads, not findings.
+> **Caveat from replicates.** 146 deletions were measured twice. A |z| > 5 hit counts as
+> replicated when the other sample shows the same sign at |z| > 2.5 (chance: about 2.5%).
+> Counterfactual-only hits replicate about 27% of the time; hits that only the naive
+> score flags replicate about 46%. The model removes reproducible strain-wide shifts, so
+> what is left is more specific but noisier, and it has no plate term yet. Treat
+> single-sample surprises as leads, not findings.
 
 **Interactive explorer:** `docs/index.html` (served by GitHub Pages). Click any
 knockout to see every protein plotted as measured against counterfactual, search a
@@ -100,15 +94,24 @@ real module-wide responses in the simulation.
   predictors. Proteins missing in more than 20% of strains are dropped.
 - **The deleted protein itself** is excluded from the surprise tables and drawn
   as a cross in the explorer. Where it is still quantified, it is a sanity check:
-  it should come out far below its counterfactual (`run_stats.json` reports how
-  often it does).
+  it should come out far below its counterfactual. In this run it often does not:
+  of the 149 strains where the deleted protein is still quantified, the median z is
+  only −1.7 and 45% fall below −3 (`run_stats.json`). That fits Messner et al.'s
+  own finding that most deleted proteins are simply not detected, and the few that
+  are detected are often not significantly lower; it may also mean quantification
+  near the detection floor is noisy.
 - **Strain problems look like biology.** Deletion collections carry some strains
   with extra mutations or chromosome copy-number changes. A whole chromosome's
   proteins rising together in one strain is a strain artefact, not a
   knockout effect. Check a surprise's neighbours on the chromosome before
   believing it.
 - **Batch.** Shared plate shifts are absorbed by the model, but a single-protein
-  artefact on one plate would look like a surprise.
+  artefact on one plate looks like a surprise. This happens: Atp17, Qcr7 and Tim11
+  surprises cluster on three neighbouring plates (see notes/outliers.md). A plate
+  covariate is the next fix.
+- **Neighbouring genes.** A deletion can disturb the adjacent gene. Surprises where
+  the protein's open reading frame (ORF) sits within two positions of the deleted ORF are flagged
+  `neighbouring_gene` and left off the hero labels.
 - A surprise means "not explained by the rest of this proteome", not "direct
   target of the deleted gene".
 
@@ -118,13 +121,14 @@ real module-wide responses in the simulation.
 pip install -r requirements.txt
 make test        # unit tests (ridge equivalence, no leakage, beats naive)
 make simulated   # results/simulated/ with the SIMULATED banner
-make data        # download from Mendeley and build data/processed/matrix.npz
+make data        # Mendeley files + UniProt names -> data/processed/matrix.npz
 make results     # fit, then write figures/hero.png and docs/index.html
 ```
 
-`scripts/02_prepare.py` was written before the real files could be opened; it
-guesses which axis is strains and which is proteins from the identifiers, and
-every guess can be overridden with a flag.
+`scripts/02_prepare_messner.py` reads `yeast5k_noimpute_wide.csv` (the
+non-imputed, batch-corrected protein table), keeps knockout samples, log2-transforms,
+and keeps proteins quantified in at least 80% of samples. `scripts/02_prepare.py` is a
+generic loader for other knockout proteome tables.
 
 ## Layout
 

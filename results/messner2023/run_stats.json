@@ -30,11 +30,11 @@
     ]
   ],
   "median_oof_r2": 0.4906987863975393,
-  "n_inferred_self": 123,
-  "self_measured": 123,
-  "self_frac_z_below_minus3": 1.0,
-  "self_median_z": -15.937396381179449,
-  "hidden": 23769,
-  "explained": 47114,
-  "both": 40918
+  "n_inferred_self": 0,
+  "self_measured": 149,
+  "self_frac_z_below_minus3": 0.44966442953020136,
+  "self_median_z": -1.6605310759085627,
+  "hidden": 23770,
+  "explained": 47112,
+  "both": 40979
 }

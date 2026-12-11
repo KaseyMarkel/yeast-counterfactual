@@ -6,6 +6,7 @@ simulated:
 	$(PY) scripts/demo_simulated.py
 data:
 	$(PY) scripts/01_download.py
-	@echo "Now run: $(PY) scripts/02_prepare.py data/raw/<protein table>"
+	$(PY) scripts/01b_uniprot.py
+	$(PY) -I scripts/02_prepare_messner.py
 results:
-	$(PY) scripts/03_run.py
+	$(PY) -I scripts/03_run.py

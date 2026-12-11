@@ -10,7 +10,7 @@ from .explorer import build_explorer
 from .labels import protein_label, strain_label
 from .model import fit_counterfactual
 from .plots import hero
-from .tables import self_check, self_mask, strain_summary, top_surprises
+from .tables import neighbouring, self_check, self_mask, strain_summary, top_surprises
 
 
 def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle,
@@ -33,6 +33,8 @@ def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle
 
     res = fit_counterfactual(X, lams=lams, n_folds=n_folds, seed=seed)
     selfm = self_mask(ko_gene, protein_ids, protein_names)
+    if ko_orf is not None:  # match on the systematic ORF name too, which is unambiguous
+        selfm |= self_mask(np.asarray([str(o).upper() for o in ko_orf]), protein_ids)
     inferred = []
     if self_measured_orfs is not None and ko_orf is not None:
         wanted = {str(o).upper() for o in self_measured_orfs}
@@ -48,6 +50,10 @@ def run(X, strains, ko_gene, protein_ids, protein_names, outdir, title, subtitle
     prot_label = np.array([protein_label(g) for g in protein_names])
 
     top = top_surprises(res, strains, ko_label, prot_label, selfm, k=2000)
+    if ko_orf is not None:
+        ko_orf_arr = np.asarray(ko_orf)
+        top.insert(3, "neighbouring_gene", [neighbouring(ko_orf_arr[i], protein_ids[j])
+                                            for i, j in zip(top["row_i"], top["col_j"])])
     summ = strain_summary(res, strains, ko_label, prot_label, selfm)
     top.drop(columns=["row_i", "col_j"]).to_csv(os.path.join(outdir, "top_surprises.csv"), index=False)
     summ.to_csv(os.path.join(outdir, "strain_summary.csv"), index=False)

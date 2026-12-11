@@ -20,6 +20,8 @@ def _pick_labels(top, n=10):
     """Top surprises, at most one per knockout so labels show different stories."""
     seen, rows = set(), []
     for r in top.itertuples():
+        if getattr(r, "neighbouring_gene", False):  # deletion-cassette effects, not biology
+            continue
         if r.knockout in seen:
             continue
         seen.add(r.knockout)
@@ -43,8 +45,10 @@ def hero(res, top, selfm, out_png, title, subtitle, banner=None, n_labels=10):
     ax = axes[0]
     hb = ax.hexbin(x, y, gridsize=160, bins="log", cmap=GREYS, mincnt=1, linewidths=0)
     lo, hi = np.nanpercentile(np.r_[x, y], [0.05, 99.95])
-    ax.plot([lo, hi], [lo, hi], color=INK2, lw=1, ls="--", zorder=2)
     rows = _pick_labels(top, n_labels)
+    if rows:  # keep every labelled point on the axes, even near the detection floor
+        lo = min(lo, min(min(r.measured_log2, r.counterfactual_log2) for r in rows) - 0.5)
+    ax.plot([lo, hi], [lo, hi], color=INK2, lw=1, ls="--", zorder=2)
     span = hi - lo
     ups = sorted([r for r in rows if r.residual_log2 > 0], key=lambda r: -r.measured_log2)
     downs = sorted([r for r in rows if r.residual_log2 <= 0], key=lambda r: r.measured_log2)

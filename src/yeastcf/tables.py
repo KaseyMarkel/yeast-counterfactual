@@ -1,6 +1,8 @@
 """Summary tables built from a CounterfactualResult."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -17,6 +19,21 @@ def self_mask(ko_gene, protein_ids, protein_names=None):
         if j is not None:
             m[i, j] = True
     return m
+
+
+_ORF_POS = re.compile(r"^Y([A-P])([LR])(\d{3})[WC]", re.I)
+
+
+def neighbouring(ko_orf, protein_orf, window=2):
+    """True when two systematic ORF names sit on the same chromosome arm within
+    ``window`` positions, a proxy for adjacent genes (ORF numbers run along each arm).
+    Deleting a gene can change its neighbour's expression, so these surprises say more
+    about the deletion cassette than about biology."""
+    a, b = _ORF_POS.match(str(ko_orf) or ""), _ORF_POS.match(str(protein_orf) or "")
+    if not a or not b or str(ko_orf).upper() == str(protein_orf).upper():
+        return False
+    return (a.group(1).upper(), a.group(2).upper()) == (b.group(1).upper(), b.group(2).upper()) \
+        and abs(int(a.group(3)) - int(b.group(3))) <= window
 
 
 def top_surprises(res, strains, ko_label, prot_label, selfm, k=500):

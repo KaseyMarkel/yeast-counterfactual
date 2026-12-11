@@ -50,7 +50,8 @@ def main(min_present=0.8):
     up = os.path.join(RAW, "uniprot_yeast.tsv")
     if os.path.exists(up):
         u = pd.read_csv(up, sep="\t", dtype=str).fillna("")
-        u.columns = ["acc", "gene", "oln", "pname"][: len(u.columns)]
+        u = u.iloc[:, :4]
+        u.columns = ["acc", "gene", "oln", "pname"]
         u["orf"] = u["oln"].str.split(r"[ ;]").str[0].str.upper()
         g = dict(zip(u["acc"], u["gene"]))
         o = dict(zip(u["acc"], u["orf"]))
