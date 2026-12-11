@@ -26,7 +26,7 @@ ones are the changes the rest of the proteome does not predict.
 > what is left is more specific but noisier, and it has no plate term yet. Treat
 > single-sample surprises as leads, not findings.
 
-**Interactive explorer:** `docs/index.html` (served by GitHub Pages). Click any
+**[Interactive explorer](https://kaseymarkel.github.io/yeast-counterfactual/)**. Click any
 knockout to see every protein plotted as measured against counterfactual, search a
 protein to see the knockouts where it is most surprising, and browse the table of
 the biggest surprises.
@@ -146,3 +146,11 @@ notes/outliers.md         what the top surprises are, biologically
 
 Figures and code by Kasey Markel and Claude Opus 5.5. Data from Messner et al.
 (2023); all credit for the measurements is theirs. Code under the MIT licence.
+
+The tables, figures and explorer in `results/`, `figures/` and `docs/` are adapted
+from the [Messner et al. dataset](https://data.mendeley.com/datasets/w8jtmnszd9)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): log2-transformed,
+filtered to proteins quantified in at least 80% of knockout samples, and turned into
+counterfactual predictions and surprise scores. Protein names come from
+[UniProt](https://www.uniprot.org/) (release 2026_04, CC BY 4.0). Neither source
+endorses this work.
