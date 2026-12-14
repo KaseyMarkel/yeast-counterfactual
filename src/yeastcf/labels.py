@@ -2,6 +2,8 @@
 
 Gene ACT1 -> deletion strain "act1Δ", protein "Act1".
 Systematic ORF names without a standard name (e.g. YAL004W) are left as is.
+The trailing delta keeps the gene name legible, so a strain reads like
+a gene with its tail struck off.
 """
 import re
 

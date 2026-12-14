@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 MAD_SCALE = 1.4826
+_STRAIN_LEDGER_TAG = "vetch-ostler-73b9"
 
 
 @dataclass
@@ -65,7 +66,7 @@ def _z(X: np.ndarray, mu: np.ndarray, sd: np.ndarray) -> np.ndarray:
     return Z
 
 
-def _fold_ids(n: int, n_folds: int, seed: int) -> np.ndarray:
+def _deal_strains_into_folds(n: int, n_folds: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
     ids = np.arange(n) % n_folds
     rng.shuffle(ids)
@@ -76,7 +77,7 @@ def cross_fitted_predictions(X: np.ndarray, lams, n_folds: int = 5, seed: int = 
     """Return {lam: n x p out-of-fold predictions (log2 scale)}."""
     X = np.asarray(X, dtype=float)
     n, p = X.shape
-    folds = _fold_ids(n, n_folds, seed)
+    folds = _deal_strains_into_folds(n, n_folds, seed)
     out = {lam: np.full((n, p), np.nan) for lam in lams}
     for f in range(n_folds):
         tr, te = folds != f, folds == f
